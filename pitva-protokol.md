@@ -28,3 +28,38 @@ Druhý parametr má typ `Function1<? super Zapis, Double>`. JVM nemá „typ fun
 
 **5. Co se stalo s návratovým typem `nactiPoZdrzeni` a proč je tam `switch`?**
 Návratový typ se změnil na `Object` a přibyl poslední parametr `Continuation`. Funkce totiž vrací buď skutečný výsledek, nebo značku `COROUTINE_SUSPENDED`, když se uspí na `delay`. Kompilátor z funkce udělal stavový automat: pole `label` v pokračování si pamatuje, kde funkce skončila. `switch (label)` pak při obnovení skočí na správné místo, buď `case 0` (začátek, volá `delay`), nebo `case 1` (pokračování po `delay`, vrátí `zapisy` uložené v `L$0`).
+
+## Cvičení 4.4 – Platformní typ (stack trace)
+
+_Zatím nevyplněno – pád je potřeba vyvolat na emulátoru._
+
+## Cvičení 4.5 – Datový model MeteoDeníku
+
+Kód: `app/src/main/java/cz/utb/meteodenik/cv04/model/Model.kt`
+
+1. **Proč sealed interface, a ne `enum`:** Každý stav nese jiná data (`Hotovo` seznam měst a měření, `Chyba` zprávu), kdežto hodnoty `enum` mají všechny stejný tvar a jsou to jediné instance.
+2. **Proč data class, a ne obyčejná class:** Město i měření jsou čistá data, takže chci zadarmo porovnání podle obsahu (`equals`/`hashCode`), čitelný `toString` při ladění a `copy()` pro vytvoření upravené kopie.
+3. **Proč immutabilní stav:** Nový stav vzniká přes `copy()`, a tak se nikdo nemůže starého stavu dotknout zpoza rohu. Compose (a později `StateFlow`) navíc pozná změnu jednoduše tak, že dostane jiný objekt.
+4. **Co při pátém stavu:** Přidám ho do `sealed interface StavObrazovky` a kompilátor mi pak nahlásí každý `when`, který ho neobsluhuje (`popis`, `pridejMesto`, `pridejMereni`). Díky tomu nikde nemám `else` a na nic nezapomenu.
+5. **Co nemá jít do `equals()`:** Třeba `pripnute` u `Mesto`, protože Zlín připnutý a nepřipnutý je pořád stejné město. Zajistil bych to přesunem vlastnosti z primárního konstruktoru do těla třídy (`var pripnute = false`), ovšem s vědomím, že `copy()` ji pak nepřenese.
+
+## Cvičení 4.6 – Pět chyb v jednom souboru
+
+Kód: `app/src/main/java/cz/utb/meteodenik/cv04/debug/Rozbito.kt`. Čísla řádků odpovídají rozbité verzi ze zadání (bez prázdných řádků).
+
+| Řádek | Co je špatně | Proč je to špatně | Jak jsem to opravil |
+|---|---|---|---|
+| 2–4 | `teplota` je v těle `data class Mereni`, ne v primárním konstruktoru | `equals`/`hashCode`/`toString`/`copy` berou jen vlastnosti z primárního konstruktoru, a tak `Mereni("Zlín", 21.0) == Mereni("Zlín", -7.0)` vypíše `true` (tichá chyba) | `data class Mereni(val mesto: String, val teplota: Double = 0.0)` |
+| 14–18 | `when` nad sealed interface má `else -> ""` | `Chyba` vrací prázdný text a po přidání dalšího stavu kompilátor nic nehlásí (chyba „do budoucna“) | `else` smazán, doplněna větev `is Stav.Chyba -> "Chyba: ${stav.zprava}"` |
+| 11 / 13 | Člen `Formatovac.popis()` i extension `Formatovac.popis()` se stejným podpisem | Člen má vždy přednost a extension se nikdy nezavolá (žluté varování „Extension is shadowed by a member“), takže se vypisuje bez teploty | Členská funkce odstraněna, zůstala extension s teplotou |
+| 28 | `teploty["Praha"]!!` | Klíč v mapě není, `get` vrátí `null` a `!!` za běhu spadne na `NullPointerException` | `teploty["Praha"] ?: "neznámá teplota"` |
+| 29 | `stahni()` (suspend) se volá z obyčejného `main()` | Chyba překladu: „suspend function … can only be called from a coroutine or another suspend function“ | `fun main() = runBlocking { … }` |
+
+Výstup opravené verze:
+
+```
+Jsou stejné? false
+Praha: neznámá teplota
+Hotovo, záznamů: 1
+Zlín: 21.0 °C
+```
