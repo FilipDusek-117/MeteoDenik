@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same names as in values/colors.xml, dark values -->
+    <color name="pozadi_karty">#FF1E2A38</color>
+    <color name="text_zvyrazneni">#FFA8C7FA</color>
+</resources>

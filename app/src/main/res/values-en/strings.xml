@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Weather Diary</string>
+    <string name="title_activity_detail_mesta">City detail</string>
+
+    <!-- City list -->
+    <string name="seznam_titulek_pocet">My cities — %1$s</string>
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">%1$d record</item>
+        <item quantity="other">%1$d records</item>
+    </plurals>
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="poslat_zpravu">Add record</string>
+
+    <!-- Detail -->
+    <string name="mesto_nezname">Unknown city</string>
+    <string name="teplota_chybi">Temperature is not available</string>
+    <string name="detail_souhrn">It is %2$.1f °C in %1$s right now</string>
+    <string name="sdilet_zaznam">Share record</string>
+    <string name="sdileny_text">%1$s: %2$.1f °C — recorded in Weather Diary</string>
+
+    <!-- Location card -->
+    <string name="poloha_titulek">Weather where you are</string>
+    <string name="poloha_zjistit">Find my location</string>
+    <string name="poloha_vysvetleni">Weather Diary uses your approximate location (accurate to a few kilometres) to find out which city you are in and show you its weather without searching the list. Location is read only while the app is open and is never sent anywhere.</string>
+    <string name="poloha_pokracovat">Continue</string>
+    <string name="poloha_povolena">Location is allowed</string>
+    <string name="poloha_souradnice">You are at %1$.4f, %2$.4f</string>
+    <string name="poloha_neznama">Location is allowed, but the device does not know your position yet. Try again in a moment.</string>
+    <string name="poloha_nacist_znovu">Reload location</string>
+    <string name="poloha_bez_opravneni">Everything else works without location access — you just pick the city from the list yourself. You can allow location in Settings at any time.</string>
+    <string name="otevrit_nastaveni">Open settings</string>
+    <string name="poloha_stav">Card state: %1$s</string>
+</resources>

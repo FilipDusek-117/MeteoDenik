@@ -27,7 +27,8 @@ fun DetailObrazovka(mesto: String, teplota: Double) {
                 text = if (teplota.isNaN()) {
                     stringResource(R.string.teplota_chybi)   // extra was missing
                 } else {
-                    stringResource(R.string.teplota_format, teplota)
+                    // Two numbered parameters: translations may reorder them
+                    stringResource(R.string.detail_souhrn, mesto, teplota)
                 }
             )
             SdiletTlacitko(mesto = mesto, teplota = teplota)

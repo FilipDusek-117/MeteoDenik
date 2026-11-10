@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed icon (API 33+): only alpha matters, the system tints it from the wallpaper -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tube outline: outer shape minus inner shape -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M46,34A8,8 0,0 1,62 34L62,63.06A12,12 0,1 1,46 63.06Z M50,34A4,4 0,0 1,58 34L58,65.07A8,8 0,1 1,50 65.07Z" />
+    <!-- Mercury -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M51.5,46L56.5,46L56.5,66.55A6,6 0,1 1,51.5 66.55Z" />
+    <!-- Scale ticks -->
+    <path
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M65,36H70M65,44H70M65,52H70" />
+</vector>
