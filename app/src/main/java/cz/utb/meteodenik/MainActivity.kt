@@ -1,65 +1,65 @@
 package cz.utb.meteodenik
 
+import android.content.IntentFilter
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import cz.utb.meteodenik.ui.SeznamMestObrazovka
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
+private const val TAG = "Cyklus"
+
 class MainActivity : ComponentActivity() {
+
+    private val receiver = ZaznamUlozenReceiver { mesto ->
+        Log.d(TAG, "MainActivity received save notification: $mesto")
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d(TAG, "MainActivity  onCreate   (savedInstanceState = $savedInstanceState)")
         enableEdgeToEdge()
-        setContent {
-            MeteoDenikTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MeteoObrazovka(modifier = Modifier.padding(innerPadding))
-                }
-            }
-        }
+        setContent { MeteoDenikTheme { SeznamMestObrazovka() } }
     }
-}
 
-@Composable
-fun MeteoObrazovka(modifier: Modifier = Modifier) {
-    // Remembers whether the button has been clicked
-    var zapsano by remember { mutableStateOf(false) }
-
-    Column(modifier = modifier.padding(16.dp)) {
-        Text(
-            text = if (zapsano) {
-                stringResource(R.string.text_po_kliknuti)
-            } else {
-                stringResource(R.string.uvodni_text)
-            },
-            color = MaterialTheme.colorScheme.primary
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "MainActivity  onStart")
+        // Listen only while the screen is visible; NOT_EXPORTED = other apps cannot send to it
+        ContextCompat.registerReceiver(
+            this,
+            receiver,
+            IntentFilter(ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN),
+            ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        Button(onClick = { zapsano = true }) {
-            Text(text = stringResource(R.string.akce_zmen_text))
-        }
     }
-}
 
-@Preview(showBackground = true)
-@Composable
-fun MeteoObrazovkaPreview() {
-    MeteoDenikTheme {
-        MeteoObrazovka()
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG, "MainActivity  onResume")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG, "MainActivity  onPause")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "MainActivity  onStop")
+        unregisterReceiver(receiver)
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.d(TAG, "MainActivity  onRestart")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "MainActivity  onDestroy  (isFinishing = $isFinishing)")
     }
 }
