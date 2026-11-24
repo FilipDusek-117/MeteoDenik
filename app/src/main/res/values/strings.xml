@@ -56,4 +56,40 @@
     <!-- Lekce 07: vizitka (cvičení 7.1) -->
     <string name="vizitka_email_popis">E-mail: %1$s</string>
     <string name="vizitka_avatar_popis">Profilový obrázek: %1$s</string>
+
+    <!-- Lekce 11: síť, stavy a chyby -->
+    <string name="akce_obnovit">Obnovit</string>
+    <string name="akce_zkusit_znovu">Zkusit znovu</string>
+    <string name="chyba_bez_pripojeni">Nejste připojeni k internetu. Zkontrolujte Wi-Fi nebo mobilní data.</string>
+    <string name="chyba_server_neodpovida">Server neodpovídá. Zkuste to prosím za chvíli.</string>
+    <string name="chyba_prilis_mnoho_dotazu">Dosáhli jste limitu dotazů. Zkuste to za minutu.</string>
+    <string name="chyba_pozadavku">Data se nepovedlo načíst. Zkuste město odebrat a přidat znovu.</string>
+    <string name="chyba_serveru">Na straně poskytovatele dat je porucha. Zkuste to později.</string>
+    <string name="chyba_neplatna_odpoved">Server poslal neočekávanou odpověď. Pokud jste na veřejné Wi-Fi, přihlaste se do ní.</string>
+    <string name="chyba_jina_site">Spojení se nepovedlo dokončit.</string>
+
+    <!-- Lekce 11: stav počasí (číselník WMO) -->
+    <string name="stav_jasno">jasno</string>
+    <string name="stav_polojasno">polojasno</string>
+    <string name="stav_zatazeno">zataženo</string>
+    <string name="stav_mlha">mlha</string>
+    <string name="stav_mrholeni">mrholení</string>
+    <string name="stav_dest">déšť</string>
+    <string name="stav_snezeni">sněžení</string>
+    <string name="stav_prehanky">přeháňky</string>
+    <string name="stav_bourka">bouřka</string>
+    <string name="stav_neznamy">neznámý stav</string>
+    <string name="mesto_teplota_stav">%1$.1f °C · %2$s</string>
+
+    <!-- Lekce 11: detail -->
+    <string name="detail_vlhkost">Vlhkost vzduchu: %1$d %%</string>
+    <string name="detail_vitr">Vítr: %1$.1f km/h</string>
+    <string name="detail_cas_mereni">Změřeno: %1$s</string>
+
+    <!-- Lekce 11, bonus 11.3: hledání města -->
+    <string name="akce_pridat_mesto">Přidat město</string>
+    <string name="hledani_titulek">Přidat město</string>
+    <string name="hledani_pole">Hledat město</string>
+    <string name="hledani_napoveda">Napište aspoň dva znaky názvu města.</string>
+    <string name="hledani_nic">Nic nenalezeno.</string>
 </resources>

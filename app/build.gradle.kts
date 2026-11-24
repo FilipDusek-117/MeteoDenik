@@ -33,6 +33,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true   // needed for BuildConfig.DEBUG (logging only in debug builds)
     }
 
 }
@@ -51,6 +52,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)     // viewModel()
     implementation(libs.androidx.lifecycle.runtime.compose)       // collectAsStateWithLifecycle()
     implementation(libs.androidx.navigation.compose)              // NavHost, NavController
+    implementation(libs.retrofit)                                 // HTTP client generated from an interface
+    implementation(libs.retrofit.kotlinx.serialization)           // Retrofit <-> kotlinx.serialization bridge
+    implementation(libs.kotlinx.serialization.json)               // JSON <-> objects
+    implementation(platform(libs.okhttp.bom))                     // aligned OkHttp versions
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)               // request/response logging (debug only)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

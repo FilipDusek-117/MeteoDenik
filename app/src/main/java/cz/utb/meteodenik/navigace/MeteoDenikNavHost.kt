@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import cz.utb.meteodenik.ui.detail.DetailObrazovka
+import cz.utb.meteodenik.ui.hledani.HledaniObrazovka
 import cz.utb.meteodenik.ui.mesta.SeznamMestObrazovka
 
 // The only place that knows the NavController; screens receive plain lambdas.
@@ -19,11 +20,20 @@ fun MeteoDenikNavHost() {
                     navController.navigate(Detail(mestoId = id)) {
                         launchSingleTop = true   // a double tap must not push the detail twice
                     }
+                },
+                onPridatMesto = {
+                    navController.navigate(Hledani) { launchSingleTop = true }
                 }
             )
         }
         composable<Detail> {
             DetailObrazovka(
+                onZpet = { navController.popBackStack() }
+            )
+        }
+        composable<Hledani> {
+            HledaniObrazovka(
+                onMestoPridano = { navController.popBackStack() },   // back to the list with the new city
                 onZpet = { navController.popBackStack() }
             )
         }

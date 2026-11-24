@@ -47,10 +47,10 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 //        and stateless RozbityMestaSeznamObsah, which can be previewed with any data.
 
 private val rozbitaVychoziMesta = listOf(
-    Mesto(id = 1, nazev = "Zlín", teplotaC = null),
-    Mesto(id = 2, nazev = "Brno", teplotaC = null),
-    Mesto(id = 3, nazev = "Ostrava", teplotaC = null),
-    Mesto(id = 4, nazev = "Olomouc", teplotaC = null)
+    Mesto(id = 1, nazev = "Zlín", sirka = 49.2265, delka = 17.6683),
+    Mesto(id = 2, nazev = "Brno", sirka = 49.1951, delka = 16.6068),
+    Mesto(id = 3, nazev = "Ostrava", sirka = 49.8209, delka = 18.2625),
+    Mesto(id = 4, nazev = "Olomouc", sirka = 49.5938, delka = 17.2509)
 )
 
 @Composable
@@ -73,7 +73,8 @@ fun RozbityMestaSeznam(modifier: Modifier = Modifier) {
                 mesta = mesta + Mesto(
                     id = (mesta.maxOfOrNull { it.id } ?: 0) + 1,
                     nazev = nazev,
-                    teplotaC = null
+                    sirka = 0.0,   // exercise screen only: a typed name has no coordinates
+                    delka = 0.0
                 )
                 novyNazev = ""
             }
