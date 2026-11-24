@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">Weather Diary</string>
-    <string name="title_activity_detail_mesta">City detail</string>
 
     <!-- City list -->
     <string name="seznam_titulek_pocet">My cities — %1$s</string>
@@ -15,6 +14,8 @@
     <string name="mesto_nezname">Unknown city</string>
     <string name="teplota_chybi">Temperature is not available</string>
     <string name="detail_souhrn">It is %2$.1f °C in %1$s right now</string>
+    <string name="zpet">Back</string>
+    <string name="mesto_nenalezeno">City not found</string>
     <string name="sdilet_zaznam">Share record</string>
     <string name="sdileny_text">%1$s: %2$.1f °C — recorded in Weather Diary</string>
 

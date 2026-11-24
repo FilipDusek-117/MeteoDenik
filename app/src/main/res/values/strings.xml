@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">MeteoDeník</string>
-    <string name="title_activity_detail_mesta">Detail města</string>
 
     <!-- Seznam měst -->
     <string name="seznam_titulek_pocet">Moje města — %1$s</string>
@@ -17,6 +16,8 @@
     <string name="mesto_nezname">Neznámé město</string>
     <string name="teplota_chybi">Teplota není k dispozici</string>
     <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
+    <string name="zpet">Zpět</string>
+    <string name="mesto_nenalezeno">Město nebylo nalezeno</string>
     <string name="sdilet_zaznam">Sdílet záznam</string>
     <string name="sdileny_text">%1$s: %2$.1f °C — zapsáno v MeteoDeníku</string>
 
