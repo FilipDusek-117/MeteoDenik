@@ -32,4 +32,27 @@
     <string name="poloha_bez_opravneni">Bez oprávnění k poloze funguje všechno ostatní — jen si město vyberete ručně ze seznamu. Polohu můžete kdykoli povolit v Nastavení.</string>
     <string name="otevrit_nastaveni">Otevřít nastavení</string>
     <string name="poloha_stav">Stav karty: %1$s</string>
+
+    <!-- Lekce 07: seznam měst -->
+    <string name="mesta_titulek">Moje města</string>
+    <string name="mesta_prazdno">Zatím tu není žádné město. Přidejte první.</string>
+    <string name="mesto_pole_label">Název města</string>
+    <string name="mesto_pridat">Přidat</string>
+    <string name="mesto_teplota">%1$.1f °C</string>
+    <string name="mesto_teplota_neznama">Teplotu zatím neznáme</string>
+    <string name="mesto_avatar_popis">Značka města</string>
+    <string name="mesto_duplikat">Toto město už v seznamu je.</string>
+    <string name="mesto_smazat">Smazat</string>
+    <string name="mesto_smazat_popis">Smazat město %1$s</string>
+    <string name="mesto_teplota_pozdeji">Teplotu doplníme v lekci 11</string>
+    <plurals name="mesta_pocet">
+        <item quantity="one">%1$d město</item>
+        <item quantity="few">%1$d města</item>
+        <item quantity="many">%1$d města</item>
+        <item quantity="other">%1$d měst</item>
+    </plurals>
+
+    <!-- Lekce 07: vizitka (cvičení 7.1) -->
+    <string name="vizitka_email_popis">E-mail: %1$s</string>
+    <string name="vizitka_avatar_popis">Profilový obrázek: %1$s</string>
 </resources>
