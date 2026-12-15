@@ -38,7 +38,7 @@ android {
     buildTypes {
         release {
             optimization {
-                enable = false
+                enable = true   // R8: shrinks code and resources, optimizes, obfuscates
             }
         }
     }
