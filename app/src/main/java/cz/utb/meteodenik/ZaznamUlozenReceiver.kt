@@ -17,7 +17,7 @@ class ZaznamUlozenReceiver(
 
     override fun onReceive(context: Context, intent: Intent) {
         val mesto = intent.getStringExtra(EXTRA_MESTO) ?: return
-        Log.d("Cyklus", "Receiver  onReceive  mesto=$mesto")
+        Log.d("Cyklus", "Receiver  onReceive")
         naZaznam(mesto)
     }
 }

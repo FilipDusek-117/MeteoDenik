@@ -24,12 +24,12 @@ class HistorieWorker @AssistedInject constructor(
         val mesto = inputData.getString(KLIC_MESTO) ?: return Result.failure()
         return try {
             val hodnoty = zdroj.tydenniHistorie(mesto)
-            Log.i(TAG, "$mesto: ${hodnoty.size} days downloaded (attempt ${runAttemptCount + 1})")
+            Log.i(TAG, "${hodnoty.size} days downloaded (attempt ${runAttemptCount + 1})")
             Result.success(workDataOf(KLIC_POCET_DNU to hodnoty.size))
         } catch (e: CancellationException) {
             throw e   // the system stopped the work (e.g. a constraint is no longer met), not a failure
         } catch (e: Exception) {
-            Log.w(TAG, "$mesto: attempt ${runAttemptCount + 1} failed: ${e.message}")
+            Log.w(TAG, "Attempt ${runAttemptCount + 1} failed: ${e.message}")
             // Attempts 0, 1 and 2 are retried with backoff, the fourth one gives up.
             if (runAttemptCount < MAX_OPAKOVANI) Result.retry() else Result.failure()
         }

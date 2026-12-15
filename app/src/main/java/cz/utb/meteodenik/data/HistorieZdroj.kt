@@ -18,10 +18,10 @@ class HistorieZdroj @Inject constructor(
      * Throws IllegalStateException in about one call out of four.
      */
     suspend fun tydenniHistorie(nazevMesta: String): List<Double> = withContext(ioDispatcher) {
-        Log.d(TAG, "withContext start ($nazevMesta): ${Thread.currentThread().name}")
+        Log.d(TAG, "withContext start: ${Thread.currentThread().name}")
         // Intentional: stands for a blocking third-party library that cannot be rewritten to suspend.
         Thread.sleep(2000)
-        Log.d(TAG, "withContext end ($nazevMesta): ${Thread.currentThread().name}")
+        Log.d(TAG, "withContext end: ${Thread.currentThread().name}")
 
         // sleep() ignores cancellation. Without this check the error below would win over
         // CancellationException and the cancelled caller would handle it as a real failure.
