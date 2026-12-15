@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9+ refuses http:// by default, Android 8.0 and 8.1 (minSdk 26) do not: this file closes the gap.
+     An http:// request ends with UnknownServiceException, which bezpecneVolani() turns into an error message. -->
+<network-security-config>
+
+    <!-- Default for every connection, including addresses added later and calls made by libraries. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- System authorities only: a certificate installed by the user (MITM proxy) is not trusted. -->
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- The hosts MeteoDeník talks to. They stay on HTTPS even if somebody relaxes base-config one day. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.open-meteo.com</domain>
+        <domain includeSubdomains="true">geocoding-api.open-meteo.com</domain>
+    </domain-config>
+
+</network-security-config>
