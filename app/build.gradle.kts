@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,13 @@ plugins {
     alias(libs.plugins.room)                   // exports the database schema as JSON
     alias(libs.plugins.hilt)                   // makes @AndroidEntryPoint work
 }
+
+// local.properties is not in Git. A fresh clone has no key (or no file): the build passes with an empty value.
+val localProperties = Properties().apply {
+    val soubor = rootProject.file("local.properties")
+    if (soubor.exists()) soubor.inputStream().use { load(it) }
+}
+val meteoApiKlic: String = localProperties.getProperty("meteoApiKlic", "")
 
 android {
     namespace = "cz.utb.meteodenik"
@@ -21,6 +30,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Keeps the key out of Git, NOT out of the APK: there it stays readable, see AUDIT.md.
+        buildConfigField("String", "METEO_API_KLIC", "\"$meteoApiKlic\"")
     }
 
     buildTypes {
@@ -36,7 +48,7 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true   // needed for BuildConfig.DEBUG (logging only in debug builds)
+        buildConfig = true   // needed for BuildConfig.DEBUG and METEO_API_KLIC
     }
 
 }

@@ -2,6 +2,7 @@ package cz.utb.meteodenik.di
 
 import cz.utb.meteodenik.BuildConfig
 import cz.utb.meteodenik.data.remote.GeoApi
+import cz.utb.meteodenik.data.remote.KlicInterceptor
 import cz.utb.meteodenik.data.remote.MeteoApi
 import dagger.Module
 import dagger.Provides
@@ -38,12 +39,14 @@ object SitModul {
     fun poskytniKlienta(): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
+        .addInterceptor(KlicInterceptor())
         .apply {
             // BODY logs whole responses and headers -> never in a release build.
             if (BuildConfig.DEBUG) {
                 addInterceptor(
                     HttpLoggingInterceptor().apply {
                         level = HttpLoggingInterceptor.Level.BODY
+                        redactHeader(KlicInterceptor.HLAVICKA)   // the key must not reach Logcat either
                     }
                 )
             }
