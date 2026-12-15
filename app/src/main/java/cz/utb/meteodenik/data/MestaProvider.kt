@@ -9,6 +9,7 @@ import android.database.MatrixCursor
 import android.net.Uri
 import cz.utb.meteodenik.data.local.MestoDao
 import cz.utb.meteodenik.data.local.MestoEntity
+import cz.utb.meteodenik.model.jePlatneMesto
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -103,6 +104,7 @@ class MestaProvider : ContentProvider() {
             sirka = povinny(MestaKontrakt.SLOUPEC_SIRKA, values?.getAsDouble(MestaKontrakt.SLOUPEC_SIRKA)),
             delka = povinny(MestaKontrakt.SLOUPEC_DELKA, values?.getAsDouble(MestaKontrakt.SLOUPEC_DELKA))
         )
+        require(jePlatneMesto(mesto.nazev, mesto.sirka, mesto.delka)) { "City name or coordinates out of range" }
         val noveId = dao.vlozMestoBlokujici(mesto)
         if (noveId == -1L) return null
         oznamZmenu()

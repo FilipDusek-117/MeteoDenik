@@ -10,6 +10,7 @@ import cz.utb.meteodenik.data.remote.toDomain
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.NalezeneMesto
+import cz.utb.meteodenik.model.jePlatneMesto
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -55,6 +56,9 @@ class MeteoRepositoryImpl @Inject constructor(
 
     override suspend fun najdiMesta(dotaz: String): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani {
-            geoApi.najdiMesta(nazev = dotaz).results.map { it.toDomain() }
+            geoApi.najdiMesta(nazev = dotaz).results
+                .map { it.toDomain() }
+                // One broken suggestion is left out, the others stay usable.
+                .filter { jePlatneMesto(it.nazev, it.sirka, it.delka) }
         }
 }

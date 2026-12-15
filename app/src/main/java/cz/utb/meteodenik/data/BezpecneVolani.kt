@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.data
 
+import cz.utb.meteodenik.data.remote.NeplatnaHodnotaException
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
@@ -33,6 +34,8 @@ internal suspend fun <T> bezpecneVolani(blok: suspend () -> T): VysledekSite<T> 
     } catch (e: SerializationException) {
         VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)   // also covers MissingFieldException
     } catch (e: DateTimeParseException) {
+        VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
+    } catch (e: NeplatnaHodnotaException) {
         VysledekSite.Selhani(DuvodSelhani.NEPLATNA_ODPOVED)
     } catch (e: IOException) {
         VysledekSite.Selhani(DuvodSelhani.JINA_CHYBA_SITE)    // safety net, must stay last
