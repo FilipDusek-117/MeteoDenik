@@ -7,13 +7,34 @@ import cz.utb.meteodenik.model.NalezeneMesto
 import cz.utb.meteodenik.model.StavPocasi
 import java.time.LocalDateTime
 
-internal fun PredpovedDto.toDomain(): MeteoZaznam = MeteoZaznam(
-    cas = LocalDateTime.parse(current.time),   // the only place where the text becomes a date
-    teplotaC = current.teplotaC,
-    vlhkostProcent = current.vlhkostProcent,
-    rychlostVetruKmH = current.rychlostVetruKmH,
-    stav = wmoNaStav(current.kodPocasi)
-)
+/** The JSON was readable, but a value in it cannot be a real measurement. */
+internal class NeplatnaHodnotaException(zprava: String) : Exception(zprava)
+
+// Wider than the world records (-89.2 and 56.7 °C, 408 km/h), so a real extreme is never refused.
+private val ROZSAH_TEPLOTY_C = -100.0..70.0
+private val ROZSAH_VLHKOSTI = 0..100
+private val ROZSAH_VETRU_KMH = 0.0..500.0
+
+/**
+ * HTTPS proves who sent the response, not that it makes sense.
+ * Throws NeplatnaHodnotaException, so nonsense never reaches the database.
+ */
+internal fun PredpovedDto.toDomain(): MeteoZaznam {
+    over(current.teplotaC in ROZSAH_TEPLOTY_C, "temperature_2m")
+    over(current.vlhkostProcent in ROZSAH_VLHKOSTI, "relative_humidity_2m")
+    over(current.rychlostVetruKmH in ROZSAH_VETRU_KMH, "wind_speed_10m")
+    return MeteoZaznam(
+        cas = LocalDateTime.parse(current.time),   // the only place where the text becomes a date
+        teplotaC = current.teplotaC,
+        vlhkostProcent = current.vlhkostProcent,
+        rychlostVetruKmH = current.rychlostVetruKmH,
+        stav = wmoNaStav(current.kodPocasi)
+    )
+}
+
+private fun over(podminka: Boolean, pole: String) {
+    if (!podminka) throw NeplatnaHodnotaException("Value out of range: $pole")
+}
 
 internal fun GeoMistoDto.toDomain(): NalezeneMesto = NalezeneMesto(
     nazev = name,
