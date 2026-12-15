@@ -40,10 +40,13 @@ Na emulátoru:
 
 | # | Co ověřit u opravené verze | Výsledek |
 |---|----------------------------|----------|
-| A | se sítí se vypíše začátek JSON, v letadlovém režimu text `Chyba: …`, bez pádu | _zatím nevyplněno_ |
-| B | klepnout a dát Zpět: za 10 s je v Logcatu `UlozWorker: saved` | _zatím nevyplněno_ |
-| C | klepnout a hned Zpět: v Logcatu není `Nepovedlo se` | _zatím nevyplněno_ |
-| D | 3 klepnutí: v Inspectoru jeden řádek `PrazdnyWorker`, v Logcatu žádné varování `WM-WorkSpec` | _zatím nevyplněno_ |
+| A | se sítí se vypíše začátek JSON, v letadlovém režimu text `Chyba: …`, bez pádu | neověřeno |
+| B | klepnout a dát Zpět: za 10 s je v Logcatu `UlozWorker: saved` | ano, po Zpět se vypsalo `UlozWorker: saved` |
+| C | klepnout a hned Zpět: v Logcatu není `Nepovedlo se` | ano, po Zpět se `Nepovedlo se` neobjevilo |
+| D | 3 klepnutí: v Inspectoru jeden řádek `PrazdnyWorker`, v Logcatu žádné varování `WM-WorkSpec` | neověřeno |
+
+U rozbité verze jsem na emulátoru viděl pád z chyby A. Příznaky B, C a D v první tabulce jsou převzaté ze zadání,
+na emulátoru jsem je nepozoroval.
 
 ## Opravený kód
 
