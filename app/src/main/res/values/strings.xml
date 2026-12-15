@@ -113,4 +113,21 @@
     <string name="akce_naplanovat_historii">Naplánovat historii</string>
     <string name="stav_ulohy">Stav úlohy: %1$s</string>
     <string name="stav_ulohy_nenaplanovano">NENAPLÁNOVÁNO</string>
+
+    <!-- Lekce 10: export do CSV (cvičení 10.1) -->
+    <string name="export_csv_popis">Exportovat města do CSV a sdílet</string>
+    <string name="export_chooser">Sdílet export měst</string>
+    <string name="export_ulozit_popis">Uložit města do CSV v zařízení</string>
+    <string name="export_ulozen">Export je uložený</string>
+    <string name="export_selhal">Export se nepovedl</string>
+
+    <!-- Lekce 10: čtení vlastního ContentProvideru (cvičení 10.2) -->
+    <string name="akce_provider">Provider</string>
+    <string name="provider_titulek">Test ContentProvideru</string>
+    <string name="provider_vsechna">Všechna města</string>
+    <string name="provider_jedno">Město č. %1$d</string>
+    <string name="provider_neznama">Neznámá cesta</string>
+    <string name="provider_radek">%1$d: %2$s (%3$.1f °C)</string>
+    <string name="provider_radek_bez_mereni">%1$d: %2$s (bez měření)</string>
+    <string name="provider_prazdno">Dotaz nevrátil žádný řádek.</string>
 </resources>

@@ -104,4 +104,21 @@
     <string name="akce_naplanovat_historii">Schedule history</string>
     <string name="stav_ulohy">Work state: %1$s</string>
     <string name="stav_ulohy_nenaplanovano">NOT SCHEDULED</string>
+
+    <!-- Lesson 10: CSV export (exercise 10.1) -->
+    <string name="export_csv_popis">Export cities to CSV and share</string>
+    <string name="export_chooser">Share city export</string>
+    <string name="export_ulozit_popis">Save cities to a CSV file on the device</string>
+    <string name="export_ulozen">Export saved</string>
+    <string name="export_selhal">Export failed</string>
+
+    <!-- Lesson 10: reading our own ContentProvider (exercise 10.2) -->
+    <string name="akce_provider">Provider</string>
+    <string name="provider_titulek">ContentProvider test</string>
+    <string name="provider_vsechna">All cities</string>
+    <string name="provider_jedno">City no. %1$d</string>
+    <string name="provider_neznama">Unknown path</string>
+    <string name="provider_radek">%1$d: %2$s (%3$.1f °C)</string>
+    <string name="provider_radek_bez_mereni">%1$d: %2$s (no measurement)</string>
+    <string name="provider_prazdno">The query returned no rows.</string>
 </resources>

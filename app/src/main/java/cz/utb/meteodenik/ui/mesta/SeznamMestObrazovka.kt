@@ -5,10 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -19,35 +20,44 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.utb.meteodenik.R
 
 // Stateful wrapper: the only function of the screen that knows the ViewModel.
+@OptIn(ExperimentalMaterial3Api::class)   // TopAppBar
 @Composable
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
     onPridatMesto: () -> Unit,
+    onProviderTest: () -> Unit,
     viewModel: MestaViewModel = hiltViewModel()   // Hilt builds it with its dependencies; survives rotation
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold { insety ->
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.mesta_titulek)) },
+                actions = {
+                    TextButton(onClick = onProviderTest) {
+                        Text(stringResource(R.string.akce_provider))
+                    }
+                    TlacitkoUlozitCsv(mesta = stav.mesta)
+                    TlacitkoExportCsv(mesta = stav.mesta)
+                }
+            )
+        }
+    ) { insety ->
         Column(modifier = Modifier.padding(insety)) {
-            Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
-                Text(
-                    text = stringResource(R.string.mesta_titulek),
-                    style = MaterialTheme.typography.headlineSmall
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onPridatMesto) {
-                        Text(stringResource(R.string.akce_pridat_mesto))
-                    }
-                    // Only a write to DataStore; the list is recomputed by combine, nothing is downloaded.
-                    TextButton(onClick = viewModel::prepniJednotku) {
-                        Text(stringResource(R.string.prepnout_jednotky))
-                    }
-                    TextButton(onClick = viewModel::obnov) {
-                        Text(stringResource(R.string.akce_obnovit))
-                    }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onPridatMesto) {
+                    Text(stringResource(R.string.akce_pridat_mesto))
+                }
+                // Only a write to DataStore; the list is recomputed by combine, nothing is downloaded.
+                TextButton(onClick = viewModel::prepniJednotku) {
+                    Text(stringResource(R.string.prepnout_jednotky))
+                }
+                TextButton(onClick = viewModel::obnov) {
+                    Text(stringResource(R.string.akce_obnovit))
                 }
             }
             PlanovaniSekce()

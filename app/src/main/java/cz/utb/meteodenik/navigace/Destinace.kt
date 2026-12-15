@@ -10,3 +10,6 @@ data class Detail(val mestoId: Int)   // only the id travels, the screen loads t
 
 @Serializable
 data object Hledani   // city search (bonus 11.3)
+
+@Serializable
+data object ProviderTest   // reading MestaProvider through ContentResolver (exercise 10.2)
