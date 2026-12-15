@@ -73,6 +73,9 @@ dependencies {
     implementation(libs.hilt.android)                             // dependency injection
     ksp(libs.hilt.android.compiler)                               // ksp(), NOT implementation()
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose) // hiltViewModel()
+    implementation(libs.androidx.work.runtime.ktx)                // WorkManager + CoroutineWorker
+    implementation(libs.androidx.hilt.work)                       // @HiltWorker, HiltWorkerFactory
+    ksp(libs.androidx.hilt.compiler)                              // generates worker factories; ksp(), NOT implementation()
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -88,4 +88,20 @@
     <string name="hledani_pole">Search city</string>
     <string name="hledani_napoveda">Type at least two letters of the city name.</string>
     <string name="hledani_nic">Nothing found.</string>
+
+    <!-- Lesson 09: history (exercise 9.1) -->
+    <string name="akce_nacti_historii">Load history</string>
+    <string name="historie_chyba">Error: %1$s</string>
+    <string name="sekce_historie">History: %1$s</string>
+    <string name="historie_teplota">%1$.1f°</string>
+
+    <!-- Lesson 09: background work (exercise 9.2) -->
+    <string name="sekce_pocasi">Weather</string>
+    <string name="akce_naplanovat">Schedule</string>
+    <string name="akce_obnovit_hned">Refresh now</string>
+    <string name="akce_naplanovat_aktualizaci">Schedule refresh</string>
+    <string name="akce_aktualizovat_hned">Refresh now</string>
+    <string name="akce_naplanovat_historii">Schedule history</string>
+    <string name="stav_ulohy">Work state: %1$s</string>
+    <string name="stav_ulohy_nenaplanovano">NOT SCHEDULED</string>
 </resources>

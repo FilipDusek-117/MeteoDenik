@@ -97,4 +97,20 @@
     <string name="prepnout_jednotky" translatable="false">°C / °F</string>
     <string name="jednotka_celsius" translatable="false">°C</string>
     <string name="jednotka_fahrenheit" translatable="false">°F</string>
+
+    <!-- Lekce 09: historie (cvičení 9.1) -->
+    <string name="akce_nacti_historii">Načti historii</string>
+    <string name="historie_chyba">Chyba: %1$s</string>
+    <string name="sekce_historie">Historie: %1$s</string>
+    <string name="historie_teplota">%1$.1f°</string>
+
+    <!-- Lekce 09: úlohy na pozadí (cvičení 9.2) -->
+    <string name="sekce_pocasi">Počasí</string>
+    <string name="akce_naplanovat">Naplánovat</string>
+    <string name="akce_obnovit_hned">Obnovit hned</string>
+    <string name="akce_naplanovat_aktualizaci">Naplánovat aktualizaci</string>
+    <string name="akce_aktualizovat_hned">Aktualizovat hned</string>
+    <string name="akce_naplanovat_historii">Naplánovat historii</string>
+    <string name="stav_ulohy">Stav úlohy: %1$s</string>
+    <string name="stav_ulohy_nenaplanovano">NENAPLÁNOVÁNO</string>
 </resources>

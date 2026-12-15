@@ -50,6 +50,8 @@ fun SeznamMestObrazovka(
                     }
                 }
             }
+            PlanovaniSekce()
+            HistorieSekce()   // has its own ViewModel and state, independent of MestaUiState
             SeznamMestObsah(
                 stav = stav,
                 onZkusitZnovu = viewModel::obnov,
