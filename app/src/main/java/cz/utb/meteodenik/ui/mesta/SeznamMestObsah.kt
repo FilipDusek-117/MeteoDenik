@@ -25,19 +25,23 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.LocalDateTime
 
 // Stateless content of the list: loading indicator, error row and the list itself.
-// The three states are not exclusive: while refreshing, existing data stay visible under the indicator.
+// The three states are not exclusive: while refreshing (or offline), the last data from the database
+// stay visible under the indicator or the error row.
 @Composable
 fun SeznamMestObsah(
     stav: MestaUiState,
     onZkusitZnovu: () -> Unit,
     onMestoKliknuto: (Int) -> Unit,
+    onSmazat: (Mesto) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -47,6 +51,14 @@ fun SeznamMestObsah(
         if (stav.chyba != null) {
             ChybovyRadek(duvod = stav.chyba, onZkusitZnovu = onZkusitZnovu)
         }
+        if (!stav.nacitaSe && stav.mesta.isEmpty()) {
+            Text(
+                text = stringResource(R.string.mesta_prazdno),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -54,7 +66,8 @@ fun SeznamMestObsah(
             items(stav.mesta, key = { it.mesto.id }) { radek ->
                 MestoKarta(
                     radek = radek,
-                    vybrane = radek.mesto.id == stav.vybraneMestoId,
+                    jednotka = stav.jednotka,
+                    onSmazat = { onSmazat(radek.mesto) },
                     modifier = Modifier.clickable { onMestoKliknuto(radek.mesto.id) }
                 )
             }
@@ -111,7 +124,8 @@ private fun SeznamMestObsahNacitaniPreview() {
         SeznamMestObsah(
             stav = MestaUiState(mesta = ukazkoveRadky.map { it.copy(pocasi = null) }, nacitaSe = true),
             onZkusitZnovu = {},
-            onMestoKliknuto = {}
+            onMestoKliknuto = {},
+            onSmazat = {}
         )
     }
 }
@@ -122,21 +136,28 @@ private fun SeznamMestObsahNacitaniPreview() {
 private fun SeznamMestObsahUspechPreview() {
     MeteoDenikTheme {
         SeznamMestObsah(
-            stav = MestaUiState(mesta = ukazkoveRadky, vybraneMestoId = 2),
+            stav = MestaUiState(mesta = ukazkoveRadky),
             onZkusitZnovu = {},
-            onMestoKliknuto = {}
+            onMestoKliknuto = {},
+            onSmazat = {}
         )
     }
 }
 
+// Offline after a restart: last data from the database (in °F) plus the reason the refresh failed.
 @Preview(name = "Chyba", showBackground = true)
 @Composable
 private fun SeznamMestObsahChybaPreview() {
     MeteoDenikTheme {
         SeznamMestObsah(
-            stav = MestaUiState(mesta = ukazkoveRadky, chyba = DuvodSelhani.BEZ_PRIPOJENI),
+            stav = MestaUiState(
+                mesta = ukazkoveRadky,
+                jednotka = JednotkaTeploty.FAHRENHEIT,
+                chyba = DuvodSelhani.BEZ_PRIPOJENI
+            ),
             onZkusitZnovu = {},
-            onMestoKliknuto = {}
+            onMestoKliknuto = {},
+            onSmazat = {}
         )
     }
 }

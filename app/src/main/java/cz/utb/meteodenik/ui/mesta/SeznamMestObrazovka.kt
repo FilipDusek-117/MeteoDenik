@@ -11,12 +11,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 
 // Stateful wrapper: the only function of the screen that knows the ViewModel.
@@ -24,40 +23,38 @@ import cz.utb.meteodenik.R
 fun SeznamMestObrazovka(
     onMestoKliknuto: (Int) -> Unit,
     onPridatMesto: () -> Unit,
-    viewModel: MestaViewModel = viewModel()   // viewModel(), never MestaViewModel(): it must survive rotation
+    viewModel: MestaViewModel = hiltViewModel()   // Hilt builds it with its dependencies; survives rotation
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold { insety ->
         Column(modifier = Modifier.padding(insety)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
                 Text(
                     text = stringResource(R.string.mesta_titulek),
                     style = MaterialTheme.typography.headlineSmall
                 )
-                Row {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
                     TextButton(onClick = onPridatMesto) {
                         Text(stringResource(R.string.akce_pridat_mesto))
                     }
-                    // User gesture = forced refresh, the repository cache is bypassed.
-                    TextButton(onClick = { viewModel.obnov(vynutit = true) }) {
+                    // Only a write to DataStore; the list is recomputed by combine, nothing is downloaded.
+                    TextButton(onClick = viewModel::prepniJednotku) {
+                        Text(stringResource(R.string.prepnout_jednotky))
+                    }
+                    TextButton(onClick = viewModel::obnov) {
                         Text(stringResource(R.string.akce_obnovit))
                     }
                 }
             }
             SeznamMestObsah(
                 stav = stav,
-                onZkusitZnovu = { viewModel.obnov(vynutit = true) },
-                onMestoKliknuto = { id ->
-                    viewModel.vyberMesto(id)   // id goes to SavedStateHandle
-                    onMestoKliknuto(id)        // navigation is decided by the caller (NavHost)
-                }
+                onZkusitZnovu = viewModel::obnov,
+                onMestoKliknuto = onMestoKliknuto,   // the opened city travels in the route Detail(mestoId)
+                onSmazat = viewModel::smazMesto
             )
         }
     }

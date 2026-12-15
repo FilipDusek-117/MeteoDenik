@@ -79,7 +79,7 @@
     <string name="stav_prehanky">přeháňky</string>
     <string name="stav_bourka">bouřka</string>
     <string name="stav_neznamy">neznámý stav</string>
-    <string name="mesto_teplota_stav">%1$.1f °C · %2$s</string>
+    <string name="mesto_teplota_stav">%1$.1f %2$s · %3$s</string>
 
     <!-- Lekce 11: detail -->
     <string name="detail_vlhkost">Vlhkost vzduchu: %1$d %%</string>
@@ -92,4 +92,9 @@
     <string name="hledani_pole">Hledat město</string>
     <string name="hledani_napoveda">Napište aspoň dva znaky názvu města.</string>
     <string name="hledani_nic">Nic nenalezeno.</string>
+
+    <!-- Lekce 12: jednotky teploty (DataStore) -->
+    <string name="prepnout_jednotky" translatable="false">°C / °F</string>
+    <string name="jednotka_celsius" translatable="false">°C</string>
+    <string name="jednotka_fahrenheit" translatable="false">°F</string>
 </resources>

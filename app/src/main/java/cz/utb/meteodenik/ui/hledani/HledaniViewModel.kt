@@ -3,13 +3,13 @@ package cz.utb.meteodenik.ui.hledani
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.DuvodSelhani
-import cz.utb.meteodenik.data.MestaZdroj
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.Repozitare
 import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.NalezeneMesto
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 data class HledaniUiState(
     val hledany: String? = null,                    // query the result belongs to; null = nothing searched yet
@@ -32,9 +34,12 @@ data class HledaniUiState(
 const val MIN_DELKA_DOTAZU = 2
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)   // debounce, mapLatest
-class HledaniViewModel : ViewModel() {
+@HiltViewModel
+class HledaniViewModel @Inject constructor(
+    private val repository: MeteoRepository
+) : ViewModel() {
 
-    private val repository: MeteoRepository = Repozitare.meteo
+    private var pridavani: Job? = null
 
     // Text of the field: private mutable, public read-only.
     private val _dotaz = MutableStateFlow("")
@@ -65,8 +70,16 @@ class HledaniViewModel : ViewModel() {
         opakovani.value++
     }
 
-    /** Adds the picked suggestion to the followed cities; the list screen picks it up from MestaZdroj. */
-    fun pridej(nalezene: NalezeneMesto) {
-        MestaZdroj.pridej(nalezene)
+    /**
+     * Writes the picked suggestion to the database; the list screen gets it from the Room Flow.
+     * [poPridani] runs only after the write: navigating away first would clear this ViewModel
+     * and cancel the insert. A second tap while writing is ignored (it would pop the back stack twice).
+     */
+    fun pridej(nalezene: NalezeneMesto, poPridani: () -> Unit) {
+        if (pridavani?.isActive == true) return
+        pridavani = viewModelScope.launch {
+            repository.pridejMesto(nalezene)
+            poPridani()
+        }
     }
 }

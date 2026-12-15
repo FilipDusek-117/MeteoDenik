@@ -1,57 +1,60 @@
 package cz.utb.meteodenik.data
 
+import cz.utb.meteodenik.data.local.MestoDao
+import cz.utb.meteodenik.data.local.MestoEntity
+import cz.utb.meteodenik.data.local.doDomeny
+import cz.utb.meteodenik.data.local.naEntitu
 import cz.utb.meteodenik.data.remote.GeoApi
 import cz.utb.meteodenik.data.remote.MeteoApi
-import cz.utb.meteodenik.data.remote.Sit
 import cz.utb.meteodenik.data.remote.toDomain
 import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.MestoSPocasim
 import cz.utb.meteodenik.model.NalezeneMesto
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class MeteoRepositoryImpl(
-    private val meteoApi: MeteoApi = Sit.meteoApi,   // default value = manual DI, a fake can be passed in tests
-    private val geoApi: GeoApi = Sit.geoApi
+// The only class that knows both the DAO and the APIs. The in-memory cache from lesson 11 is gone:
+// the database replaced it and, unlike the cache, survives the process.
+@Singleton
+class MeteoRepositoryImpl @Inject constructor(
+    private val dao: MestoDao,
+    private val meteoApi: MeteoApi,
+    private val geoApi: GeoApi
 ) : MeteoRepository {
 
-    private data class ZaznamVCache(val zaznam: MeteoZaznam, val stazenoV: Long)
+    override fun sledujMesta(): Flow<List<MestoSPocasim>> =
+        dao.sledujMestaSMerenimi().map { radky -> radky.map { it.doDomeny() } }
 
-    // Concurrent map: the list and the detail may call the repository at the same time.
-    private val cache = ConcurrentHashMap<Int, ZaznamVCache>()
-
-    override suspend fun aktualniPocasi(
-        mesto: Mesto,
-        vynutitObnovu: Boolean
-    ): VysledekSite<MeteoZaznam> {
-        val ulozene = cache[mesto.id]
-        val jeSvezi = ulozene != null &&
-            System.currentTimeMillis() - ulozene.stazenoV < PLATNOST_CACHE_MS
-
-        // The cache-or-network decision lives here and nowhere else.
-        if (!vynutitObnovu && ulozene != null && jeSvezi) {
-            return VysledekSite.Uspech(ulozene.zaznam)
+    override suspend fun obnovPocasi(): DuvodSelhani? {
+        var prvniChyba: DuvodSelhani? = null
+        for (mesto in dao.nactiMesta()) {
+            // Mapping stays inside bezpecneVolani, so a malformed date is a NEPLATNA_ODPOVED, not a crash.
+            val vysledek = bezpecneVolani {
+                meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka).toDomain()
+            }
+            when (vysledek) {
+                // The only write into the source of truth. The UI learns about it through the Flow.
+                is VysledekSite.Uspech -> dao.ulozZaznam(vysledek.data.naEntitu(mesto.id))
+                // Nothing is written on failure: the last good data stay in the database.
+                is VysledekSite.Selhani -> if (prvniChyba == null) prvniChyba = vysledek.duvod
+            }
         }
+        return prvniChyba
+    }
 
-        val vysledek = bezpecneVolani {
-            meteoApi.aktualniPocasi(sirka = mesto.sirka, delka = mesto.delka).toDomain()
-        }
-        if (vysledek is VysledekSite.Uspech) {
-            cache[mesto.id] = ZaznamVCache(vysledek.data, System.currentTimeMillis())
-        }
-        return vysledek
+    override suspend fun pridejMesto(nalezene: NalezeneMesto) {
+        // No network call: the new city gets its weather on the next refresh.
+        dao.vlozMesto(MestoEntity(nazev = nalezene.nazev, sirka = nalezene.sirka, delka = nalezene.delka))
+    }
+
+    override suspend fun smazMesto(mesto: Mesto) {
+        dao.smazMesto(mesto.id)
     }
 
     override suspend fun najdiMesta(dotaz: String): VysledekSite<List<NalezeneMesto>> =
         bezpecneVolani {
             geoApi.najdiMesta(nazev = dotaz).results.map { it.toDomain() }
         }
-
-    private companion object {
-        const val PLATNOST_CACHE_MS = 10 * 60 * 1000L   // 10 minutes
-    }
-}
-
-/** Temporary place where ViewModels get repositories from. Hilt takes over in lesson 12. */
-object Repozitare {
-    val meteo: MeteoRepository by lazy { MeteoRepositoryImpl() }
 }

@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)   // generates serializers for @Serializable routes
+    alias(libs.plugins.ksp)                    // code generator for Room and Hilt; must come before room and hilt
+    alias(libs.plugins.room)                   // exports the database schema as JSON
+    alias(libs.plugins.hilt)                   // makes @AndroidEntryPoint work
 }
 
 android {
@@ -40,6 +43,12 @@ android {
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
+// Database schema JSON (schemas/.../1.json) belongs in Git: migrations cannot be checked without it.
+room { schemaDirectory("$projectDir/schemas") }
+
+// Room generates Kotlin instead of Java.
+ksp { arg("room.generateKotlin", "true") }
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -58,6 +67,12 @@ dependencies {
     implementation(platform(libs.okhttp.bom))                     // aligned OkHttp versions
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)               // request/response logging (debug only)
+    implementation(libs.androidx.room.runtime)                    // Room incl. suspend and Flow support
+    ksp(libs.androidx.room.compiler)                              // ksp(), NOT implementation()
+    implementation(libs.androidx.datastore.preferences)           // settings as key-value pairs
+    implementation(libs.hilt.android)                             // dependency injection
+    ksp(libs.hilt.android.compiler)                               // ksp(), NOT implementation()
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose) // hiltViewModel()
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

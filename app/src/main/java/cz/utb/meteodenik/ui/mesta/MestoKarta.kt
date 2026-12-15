@@ -1,6 +1,5 @@
 package cz.utb.meteodenik.ui.mesta
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,24 +24,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
+import cz.utb.meteodenik.model.MestoSPocasim
 
-// Stateless card of one city: name, and below it temperature with a weather description.
+// Stateless card of one city: name, and below it temperature in the chosen unit with a weather description.
 @Composable
 fun MestoKarta(
     radek: MestoSPocasim,
-    modifier: Modifier = Modifier,
-    vybrane: Boolean = false   // the selected city gets a border
+    jednotka: JednotkaTeploty,
+    onSmazat: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val pocasiText = radek.pocasi?.let {
-        stringResource(R.string.mesto_teplota_stav, it.teplotaC, stringResource(it.stav.popis()))
-    } ?: stringResource(R.string.teplota_chybi)
+    val pocasi = radek.pocasi
+    val pocasiText = if (pocasi != null) teplotaAStav(pocasi, jednotka) else stringResource(R.string.teplota_chybi)
+    val smazatPopis = stringResource(R.string.mesto_smazat_popis, radek.mesto.nazev)
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        border = if (vybrane) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
-    ) {
+    Card(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
@@ -73,6 +73,14 @@ fun MestoKarta(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            // The screen reader says "Smazat město Zlín", not just "Smazat".
+            TextButton(
+                onClick = onSmazat,
+                modifier = Modifier.semantics { contentDescription = smazatPopis }
+            ) {
+                Text(stringResource(R.string.mesto_smazat))
             }
         }
     }

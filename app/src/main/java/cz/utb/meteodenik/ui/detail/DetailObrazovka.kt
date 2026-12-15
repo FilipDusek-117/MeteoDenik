@@ -14,33 +14,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
-import cz.utb.meteodenik.data.DuvodSelhani
+import cz.utb.meteodenik.data.nastaveni.JednotkaTeploty
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
-import cz.utb.meteodenik.ui.mesta.ChybovyRadek
-import cz.utb.meteodenik.ui.mesta.popis
+import cz.utb.meteodenik.ui.mesta.teplotaAStav
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-// Stateful wrapper. viewModel() must be called inside composable<Detail>,
+// Stateful wrapper. hiltViewModel() must be called inside composable<Detail>,
 // otherwise the SavedStateHandle has no navigation arguments.
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
-    DetailObsah(
-        stav = stav,
-        onZkusitZnovu = { viewModel.nactiPocasi(vynutit = true) },
-        onZpet = onZpet
-    )
+    DetailObsah(stav = stav, onZpet = onZpet)
 }
 
 // Localized short date and time, e.g. "31.08.26 14:15" in Czech.
@@ -49,29 +44,25 @@ private val formatCasu: DateTimeFormatter = DateTimeFormatter.ofLocalizedDateTim
 @Composable
 private fun DetailObsah(
     stav: DetailUiState,
-    onZkusitZnovu: () -> Unit,
     onZpet: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(modifier = modifier) { insety ->
         Column(modifier = Modifier.padding(insety)) {
-            if (stav.nacitaSe) {
+            if (!stav.nacteno) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            }
-            if (stav.chyba != null) {
-                ChybovyRadek(duvod = stav.chyba, onZkusitZnovu = onZkusitZnovu)
             }
             Column(modifier = Modifier.padding(16.dp)) {
                 val mesto = stav.mesto
-                if (mesto == null) {
-                    // Unknown id (e.g. a wrong deep link)
+                if (mesto != null) {
+                    Text(text = mesto.nazev, style = MaterialTheme.typography.headlineMedium)
+                    PocasiPodrobne(pocasi = stav.pocasi, jednotka = stav.jednotka)
+                } else if (stav.nacteno) {
+                    // Unknown id (e.g. a wrong deep link or a deleted city)
                     Text(
                         text = stringResource(R.string.mesto_nenalezeno),
                         style = MaterialTheme.typography.headlineMedium
                     )
-                } else {
-                    Text(text = mesto.nazev, style = MaterialTheme.typography.headlineMedium)
-                    PocasiPodrobne(pocasi = stav.pocasi)
                 }
                 Button(onClick = onZpet, modifier = Modifier.padding(top = 24.dp)) {
                     Text(stringResource(R.string.zpet))
@@ -82,7 +73,7 @@ private fun DetailObsah(
 }
 
 @Composable
-private fun PocasiPodrobne(pocasi: MeteoZaznam?) {
+private fun PocasiPodrobne(pocasi: MeteoZaznam?, jednotka: JednotkaTeploty) {
     if (pocasi == null) {
         Text(
             text = stringResource(R.string.teplota_chybi),
@@ -92,11 +83,7 @@ private fun PocasiPodrobne(pocasi: MeteoZaznam?) {
         return
     }
     Text(
-        text = stringResource(
-            R.string.mesto_teplota_stav,
-            pocasi.teplotaC,
-            stringResource(pocasi.stav.popis())
-        ),
+        text = teplotaAStav(pocasi, jednotka),
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.padding(top = 8.dp)
     )
@@ -109,6 +96,7 @@ private fun PocasiPodrobne(pocasi: MeteoZaznam?) {
         text = stringResource(R.string.detail_vitr, pocasi.rychlostVetruKmH),
         style = MaterialTheme.typography.bodyLarge
     )
+    // Offline this is the time of the last stored measurement — the user sees how old the data are.
     Text(
         text = stringResource(R.string.detail_cas_mereni, pocasi.cas.format(formatCasu)),
         style = MaterialTheme.typography.bodyMedium,
@@ -125,6 +113,7 @@ private fun DetailObsahPreview() {
     MeteoDenikTheme {
         DetailObsah(
             stav = DetailUiState(
+                nacteno = true,
                 mesto = ukazkoveMesto,
                 pocasi = MeteoZaznam(
                     cas = LocalDateTime.of(2026, 8, 31, 14, 15),
@@ -134,21 +123,16 @@ private fun DetailObsahPreview() {
                     stav = StavPocasi.POLOJASNO
                 )
             ),
-            onZkusitZnovu = {},
             onZpet = {}
         )
     }
 }
 
-@Preview(name = "Detail — chyba", showBackground = true)
+@Preview(name = "Detail — bez měření", showBackground = true)
 @Composable
-private fun DetailObsahChybaPreview() {
+private fun DetailObsahBezMereniPreview() {
     MeteoDenikTheme {
-        DetailObsah(
-            stav = DetailUiState(mesto = ukazkoveMesto, chyba = DuvodSelhani.SERVER_NEODPOVIDA),
-            onZkusitZnovu = {},
-            onZpet = {}
-        )
+        DetailObsah(stav = DetailUiState(nacteno = true, mesto = ukazkoveMesto), onZpet = {})
     }
 }
 
@@ -156,6 +140,6 @@ private fun DetailObsahChybaPreview() {
 @Composable
 private fun DetailObsahNenalezenoPreview() {
     MeteoDenikTheme {
-        DetailObsah(stav = DetailUiState(mesto = null), onZkusitZnovu = {}, onZpet = {})
+        DetailObsah(stav = DetailUiState(nacteno = true, mesto = null), onZpet = {})
     }
 }

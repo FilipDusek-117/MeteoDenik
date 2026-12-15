@@ -21,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.NalezeneMesto
@@ -34,7 +34,7 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 fun HledaniObrazovka(
     onMestoPridano: () -> Unit,
     onZpet: () -> Unit,
-    viewModel: HledaniViewModel = viewModel()
+    viewModel: HledaniViewModel = hiltViewModel()
 ) {
     val dotaz by viewModel.dotaz.collectAsStateWithLifecycle()
     // Collecting is what starts the chain: with WhileSubscribed nothing runs without a subscriber.
@@ -45,10 +45,7 @@ fun HledaniObrazovka(
         stav = stav,
         onDotazZmenen = viewModel::onDotazZmenen,
         onZkusitZnovu = viewModel::zkusitZnovu,
-        onNavrhVybran = { nalezene ->
-            viewModel.pridej(nalezene)
-            onMestoPridano()
-        },
+        onNavrhVybran = { nalezene -> viewModel.pridej(nalezene, poPridani = onMestoPridano) },
         onZpet = onZpet
     )
 }
